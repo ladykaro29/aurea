@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(ADMIN) // For simplicity, initial users are admins
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  category    String // Marino, Móviles, Temáticos
+  description String   @db.Text
+  materials   String   @db.Text
+  energy      String?  @db.Text
+  price       String // Stored as string for flexibility ($1200 USD)
+  image       String   // Main image URL
+  additionalImages String[] // Array of detail images
+  tag         String?  // Pieza Única, Edición Limitada
+  stock       Int      @default(1)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  customerEmail String
+  customerName  String
+  description   String?     @db.Text // Requirements for custom orders
+  status        OrderStatus @default(PENDING)
+  totalAmount   Float?
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  REVIEWING
+  QUOTED
+  PAID
+  SHIPPED
+  COMPLETED
+}
+
+model Article {
+  id        String   @id @default(uuid())
+  title     String
+  slug      String   @unique
+  content   String   @db.Text
+  image     String?
+  author    String   @default("Euno Azul")
+  isPublished Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
